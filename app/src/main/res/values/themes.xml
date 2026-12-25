@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.Ventilador" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/remote_body</item>
+    </style>
+</resources>
