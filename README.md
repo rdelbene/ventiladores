@@ -14,9 +14,8 @@ esa página al abrirse y, si hay una versión más nueva, ofrece descargarla e i
 Se configura una sola vez:
 
 1. El repositorio tiene que ser **público**; si no, la app no puede leer las versiones.
-2. En *Settings → Secrets and variables → Actions* hay que crear dos secretos:
-   - `KEYSTORE_BASE64`: el contenido de la clave de firma en base64.
-   - `KEYSTORE_PASSWORD`: su contraseña.
+2. En *Settings → Secrets and variables → Actions* hay que crear el secreto `FIRMA`, con la
+   contraseña de la clave de firma, dos puntos y la clave en base64, todo en una línea.
 
 Guardá una copia de la clave de firma. Android solo actualiza una app si la versión nueva tiene la
 misma firma: si la clave se pierde, hay que desinstalar e instalar de nuevo.

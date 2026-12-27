@@ -28,19 +28,22 @@ jobs:
       - name: Preparar la firma
         id: firma
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          FIRMA: ${{ secrets.FIRMA }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::warning::Falta el secreto KEYSTORE_BASE64: se compila sin publicar (ver README)"
+          if [ -z "$FIRMA" ]; then
+            echo "::warning::Falta el secreto FIRMA: se compila sin publicar (ver README)"
             exit 0
           fi
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          # FIRMA es "contraseña:clave en base64", en una sola línea.
+          FIRMA=$(printf '%s' "$FIRMA" | tr -d '[:space:]')
+          echo "::add-mask::${FIRMA%%:*}"
+          printf '%s' "${FIRMA#*:}" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "KEYSTORE_PASSWORD=${FIRMA%%:*}" >> "$GITHUB_ENV"
           echo "archivo=$RUNNER_TEMP/release.jks" >> "$GITHUB_OUTPUT"
 
       - name: Probar y compilar
         env:
           KEYSTORE_FILE: ${{ steps.firma.outputs.archivo }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: >
           ./gradlew testDebugUnitTest assembleRelease
           -PbuildNumber=${{ github.run_number }}
