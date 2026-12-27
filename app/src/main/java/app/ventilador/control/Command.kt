@@ -18,6 +18,7 @@ enum class Command(val code: String, val label: String) {
     SPEED_5("SPEED_5", "Velocidad 5"),
     SPEED_6("SPEED_6", "Velocidad 6"),
     FAN_OFF("FAN_OFF", "Apagar ventilador"),
+    /** En el control es FAN OFF apretado 3 segundos: el ESP32 tiene que repetir esa señal ese tiempo. */
     PAIR("PAIR", "Emparejar"),
     BREEZE("BREEZE", "Brisa"),
     TIMER_2H("TIMER_2H", "Apagar en 2 horas"),

@@ -153,8 +153,9 @@ private fun Menu(onCommand: (Command) -> Unit, onCheckUpdates: () -> Unit) {
             title = { Text("Emparejar con el ventilador") },
             text = {
                 Text(
-                    "Envía la señal PAIR CODE del control. Hace falta solo si el ventilador dejó de " +
-                        "responder o si cambiaste el receptor.",
+                    "1. Cortá la corriente del ventilador y volvé a darla.\n" +
+                        "2. Antes de que pasen 3 segundos, tocá Emparejar.\n" +
+                        "3. Si la luz parpadea 2 veces, quedó emparejado.",
                 )
             },
             confirmButton = {
