@@ -14,7 +14,8 @@ val signing = Properties().apply {
     val file = rootProject.file("keystore.properties")
     if (file.exists()) file.inputStream().use(::load)
 }
-fun signingValue(name: String): String? = signing.getProperty(name) ?: System.getenv(name)
+fun signingValue(name: String): String? =
+    (signing.getProperty(name) ?: System.getenv(name))?.takeIf { it.isNotEmpty() }
 
 android {
     namespace = "app.ventilador.control"

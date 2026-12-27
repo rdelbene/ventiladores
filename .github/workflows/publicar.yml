@@ -24,19 +24,22 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
 
+      # Sin la clave igual se prueba y se compila, pero no se publica nada.
       - name: Preparar la firma
+        id: firma
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::Falta el secreto KEYSTORE_BASE64 (ver README)"
-            exit 1
+            echo "::warning::Falta el secreto KEYSTORE_BASE64: se compila sin publicar (ver README)"
+            exit 0
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "archivo=$RUNNER_TEMP/release.jks" >> "$GITHUB_OUTPUT"
 
       - name: Probar y compilar
         env:
-          KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          KEYSTORE_FILE: ${{ steps.firma.outputs.archivo }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: >
           ./gradlew testDebugUnitTest assembleRelease
@@ -44,6 +47,7 @@ jobs:
           -PgithubRepo=${{ github.repository }}
 
       - name: Publicar la versión
+        if: steps.firma.outputs.archivo
         env:
           GH_TOKEN: ${{ github.token }}
           NOTES: ${{ github.event.head_commit.message }}
