@@ -23,6 +23,11 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      # Robolectric baja Android por su cuenta en cada prueba: guardarlo evita fallas de descarga.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('app/build.gradle.kts') }}
 
       # Sin la clave igual se prueba y se compila, pero no se publica nada.
       - name: Preparar la firma
@@ -53,8 +58,9 @@ jobs:
         if: steps.firma.outputs.archivo
         env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: ${{ github.event.head_commit.message }}
         run: |
+          # La app muestra este texto al avisar: solo el título del último cambio.
+          NOTES=$(git log -1 --format=%s)
           mv app/build/outputs/apk/release/app-release.apk "ventilador-$VERSION.apk"
           gh release create "v$VERSION" "ventilador-$VERSION.apk" \
-            --target "$GITHUB_SHA" --title "Versión $VERSION" --notes "${NOTES:-Versión $VERSION}"
+            --target "$GITHUB_SHA" --title "Versión $VERSION" --notes "$NOTES"
